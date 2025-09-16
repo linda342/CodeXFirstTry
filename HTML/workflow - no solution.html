@@ -1,0 +1,407 @@
+<svg viewBox="0 0 1400 1800" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Gradient definitions -->
+    <linearGradient id="designerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#27ae60;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#2ecc71;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="hgstockGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3498db;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#5dade2;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="seoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#9b59b6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#bb8fce;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="youtubeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e74c3c;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ec7063;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="questionGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f39c12;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f4d03f;stop-opacity:1" />
+    </linearGradient>
+    
+    <linearGradient id="trackingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#16a085;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#48c9b0;stop-opacity:1" />
+    </linearGradient>
+
+    <!-- Arrow markers -->
+    <defs>
+      <marker id="arrowhead" markerWidth="10" markerHeight="7" 
+              refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#2c3e50" />
+      </marker>
+      <marker id="arrowhead-red" markerWidth="10" markerHeight="7" 
+              refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#e74c3c" />
+      </marker>
+      <marker id="arrowhead-blue" markerWidth="10" markerHeight="7" 
+              refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#3498db" />
+      </marker>
+      <marker id="arrowhead-green" markerWidth="10" markerHeight="7" 
+              refX="9" refY="3.5" orient="auto">
+        <polygon points="0 0, 10 3.5, 0 7" fill="#16a085" />
+      </marker>
+    </defs>
+  </defs>
+
+  <!-- Title -->
+  <text x="700" y="30" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="24" font-weight="bold" fill="#2c3e50">
+    Complete HGStock Workflow System
+  </text>
+  
+  <text x="700" y="55" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="14" fill="#7f8c8d">
+    Production Flow + Progress Tracking System
+  </text>
+
+  <!-- Legend Section -->
+  <rect x="50" y="80" width="1300" height="100" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2" rx="10"/>
+  
+  <!-- Flow Legend -->
+  <text x="70" y="105" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#2c3e50">
+    🔄 WORKFLOW FLOWS:
+  </text>
+  
+  <rect x="80" y="115" width="20" height="3" fill="#3498db"/>
+  <text x="110" y="125" font-family="Arial, sans-serif" font-size="12" fill="#3498db">
+    Main Production Flow (Designer → HGStock → SEO → YouTube)
+  </text>
+  
+  <rect x="80" y="135" width="20" height="3" fill="#16a085"/>
+  <text x="110" y="145" font-family="Arial, sans-serif" font-size="12" fill="#16a085">
+    Progress Tracking Flow (Designer check via HGStock link)
+  </text>
+  
+  <rect x="80" y="155" width="20" height="3" fill="#e74c3c" stroke-dasharray="5,5"/>
+  <text x="110" y="165" font-family="Arial, sans-serif" font-size="12" fill="#e74c3c">
+    Problem Area (Need solution for YouTube list)
+  </text>
+
+  <!-- Actors Legend -->
+  <text x="700" y="105" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#2c3e50">
+    👥 ACTORS:
+  </text>
+  <text x="700" y="125" font-family="Arial, sans-serif" font-size="11" fill="#27ae60">
+    👨‍🎨 Designer
+  </text>
+  <text x="800" y="125" font-family="Arial, sans-serif" font-size="11" fill="#3498db">
+    🏢 HGStock
+  </text>
+  <text x="900" y="125" font-family="Arial, sans-serif" font-size="11" fill="#9b59b6">
+    🔍 SEO Team
+  </text>
+  <text x="1000" y="125" font-family="Arial, sans-serif" font-size="11" fill="#e74c3c">
+    📺 YouTube
+  </text>
+
+  <!-- Data Types Legend -->
+  <text x="700" y="150" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#2c3e50">
+    📊 DATA TYPES:
+  </text>
+  <text x="700" y="170" font-family="Arial, sans-serif" font-size="10" fill="#7f8c8d">
+    🏷️ MTN (Mã Tài Nguyên) | ✂️ MBT (Mã Biên Tập) | 📈 Analytics (CTR, AVD, View)
+  </text>
+
+  <!-- MAIN PRODUCTION FLOW -->
+  <text x="100" y="220" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#3498db">
+    🔄 MAIN PRODUCTION FLOW
+  </text>
+
+  <!-- Step 1: Designer Creates Content -->
+  <rect x="80" y="240" width="160" height="80" fill="url(#designerGrad)" stroke="#27ae60" stroke-width="2" rx="8"/>
+  <text x="160" y="265" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="12" font-weight="bold" fill="white">👨‍🎨 DESIGNER</text>
+  <text x="160" y="280" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" fill="white">Thiết kế & Tình chỉnh</text>
+  <text x="160" y="295" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="white">Create content</text>
+
+  <!-- Outputs from Designer -->
+  <rect x="300" y="200" width="120" height="40" fill="#fff3cd" stroke="#ffc107" stroke-width="1" rx="5"/>
+  <text x="360" y="215" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" font-weight="bold" fill="#856404">📸 Ảnh Thumbnail</text>
+  <text x="360" y="230" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="#856404">Output: Dữ liệu Ảnh Thumb</text>
+
+  <rect x="300" y="260" width="120" height="40" fill="#fff3cd" stroke="#ffc107" stroke-width="1" rx="5"/>
+  <text x="360" y="275" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" font-weight="bold" fill="#856404">🎬 Video</text>
+  <text x="360" y="290" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="#856404">Output: Dữ liệu Video</text>
+
+  <rect x="300" y="320" width="120" height="40" fill="#fff3cd" stroke="#ffc107" stroke-width="1" rx="5"/>
+  <text x="360" y="335" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" font-weight="bold" fill="#856404">📹 Video + Thumb</text>
+  <text x="360" y="350" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="#856404">Output: Dữ liệu Video + Thumb</text>
+
+  <!-- Arrows from Designer to outputs -->
+  <line x1="240" y1="260" x2="300" y2="220" stroke="#3498db" stroke-width="2" marker-end="url(#arrowhead-blue)"/>
+  <line x1="240" y1="280" x2="300" y2="280" stroke="#3498db" stroke-width="2" marker-end="url(#arrowhead-blue)"/>
+  <line x1="240" y1="300" x2="300" y2="340" stroke="#3498db" stroke-width="2" marker-end="url(#arrowhead-blue)"/>
+
+  <!-- Step 2: HGStock Platform -->
+  <rect x="500" y="240" width="160" height="80" fill="url(#hgstockGrad)" stroke="#3498db" stroke-width="2" rx="8"/>
+  <text x="580" y="265" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="12" font-weight="bold" fill="white">🏢 HGStock</text>
+  <text x="580" y="280" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" fill="white">Nền tảng lưu trữ</text>
+  <text x="580" y="295" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="white">+ Assign MTN</text>
+
+  <!-- Data stored in HGStock -->
+  <rect x="700" y="260" width="140" height="40" fill="#e8f4fd" stroke="#3498db" stroke-width="1" rx="5"/>
+  <text x="770" y="275" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" font-weight="bold" fill="#3498db">📦 Dữ liệu được lưu trữ</text>
+  <text x="770" y="290" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="#3498db">Content + MTN mapping</text>
+
+  <!-- Arrows to HGStock -->
+  <line x1="420" y1="220" x2="500" y2="260" stroke="#3498db" stroke-width="2" marker-end="url(#arrowhead-blue)"/>
+  <line x1="420" y1="280" x2="500" y2="280" stroke="#3498db" stroke-width="2" marker-end="url(#arrowhead-blue)"/>
+  <line x1="420" y1="340" x2="500" y2="300" stroke="#3498db" stroke-width="2" marker-end="url(#arrowhead-blue)"/>
+
+  <!-- Arrow to data storage -->
+  <line x1="660" y1="280" x2="700" y2="280" stroke="#3498db" stroke-width="2" marker-end="url(#arrowhead-blue)"/>
+
+  <!-- Step 3: SEO Processing -->
+  <rect x="500" y="380" width="160" height="80" fill="url(#seoGrad)" stroke="#9b59b6" stroke-width="2" rx="8"/>
+  <text x="580" y="405" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="12" font-weight="bold" fill="white">🔍 SEO TEAM</text>
+  <text x="580" y="420" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" fill="white">Chỉnh sửa & Tạo sản phẩm cuối</text>
+  <text x="580" y="435" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="white">Generate MBT</text>
+
+  <!-- SEO Input/Output -->
+  <rect x="300" y="400" width="150" height="40" fill="#f0f3ff" stroke="#9b59b6" stroke-width="1" rx="5"/>
+  <text x="375" y="415" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" font-weight="bold" fill="#9b59b6">📥 Input: Tài nguyên từ HGStock</text>
+  <text x="375" y="430" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="#9b59b6">MTN → Edit → MBT</text>
+
+  <rect x="700" y="400" width="150" height="40" fill="#f0f3ff" stroke="#9b59b6" stroke-width="1" rx="5"/>
+  <text x="775" y="415" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" font-weight="bold" fill="#9b59b6">📤 Output: Video + MBT</text>
+  <text x="775" y="430" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="#9b59b6">Ready for upload</text>
+
+  <!-- Arrows for SEO -->
+  <line x1="580" y1="320" x2="580" y2="380" stroke="#3498db" stroke-width="2" marker-end="url(#arrowhead-blue)"/>
+  <line x1="450" y1="420" x2="500" y2="420" stroke="#9b59b6" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <line x1="660" y1="420" x2="700" y2="420" stroke="#9b59b6" stroke-width="2" marker-end="url(#arrowhead)"/>
+
+  <!-- Step 4: YouTube Upload -->
+  <rect x="500" y="520" width="160" height="80" fill="url(#youtubeGrad)" stroke="#e74c3c" stroke-width="2" rx="8"/>
+  <text x="580" y="545" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="12" font-weight="bold" fill="white">📺 YOUTUBE</text>
+  <text x="580" y="560" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" fill="white">Đăng tải lên YouTube</text>
+  <text x="580" y="575" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="white">MBT in description</text>
+
+  <!-- YouTube Storage -->
+  <rect x="700" y="540" width="150" height="40" fill="#ffe6e6" stroke="#e74c3c" stroke-width="1" rx="5"/>
+  <text x="775" y="555" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" font-weight="bold" fill="#e74c3c">📦 Sản phẩm cuối cùng</text>
+  <text x="775" y="570" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="#e74c3c">Video with MBT tag</text>
+
+  <!-- Arrow to YouTube -->
+  <line x1="580" y1="460" x2="580" y2="520" stroke="#3498db" stroke-width="2" marker-end="url(#arrowhead-blue)"/>
+  <line x1="660" y1="560" x2="700" y2="560" stroke="#e74c3c" stroke-width="2" marker-end="url(#arrowhead-red)"/>
+
+  <!-- Step 5: Analytics -->
+  <text x="900" y="630" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#e74c3c">
+    📊 ANALYTICS FEEDBACK
+  </text>
+
+  <!-- Analytics Boxes -->
+  <rect x="900" y="650" width="120" height="60" fill="#ffe6e6" stroke="#e74c3c" stroke-width="1" rx="5"/>
+  <text x="960" y="670" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" font-weight="bold" fill="#e74c3c">📸 Đánh giá Thumbnail</text>
+  <text x="960" y="685" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="#e74c3c">CTR (Tỷ lệ Click)</text>
+  <text x="960" y="700" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="#e74c3c">View Count</text>
+
+  <rect x="1050" y="650" width="120" height="60" fill="#ffe6e6" stroke="#e74c3c" stroke-width="1" rx="5"/>
+  <text x="1110" y="670" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" font-weight="bold" fill="#e74c3c">🎬 Đánh giá Video</text>
+  <text x="1110" y="685" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="#e74c3c">AVD (Avg View Duration)</text>
+  <text x="1110" y="700" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="#e74c3c">Engagement</text>
+
+  <rect x="1200" y="650" width="120" height="60" fill="#ffe6e6" stroke="#e74c3c" stroke-width="1" rx="5"/>
+  <text x="1260" y="670" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" font-weight="bold" fill="#e74c3c">📹 Overall Performance</text>
+  <text x="1260" y="685" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="#e74c3c">CTR, View, AVD</text>
+  <text x="1260" y="700" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="#e74c3c">Combined metrics</text>
+
+  <!-- Arrow from YouTube to Analytics -->
+  <line x1="850" y1="560" x2="950" y2="650" stroke="#e74c3c" stroke-width="2" marker-end="url(#arrowhead-red)"/>
+
+  <!-- Feedback Arrow to Designer -->
+  <text x="50" y="800" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#e74c3c">
+    📈 Analytics Feedback Loop
+  </text>
+  <path d="M 1200 710 Q 1300 750 1300 800 Q 1300 850 200 850 Q 100 850 100 400 Q 100 350 160 330" 
+        stroke="#e74c3c" stroke-width="2" fill="none" stroke-dasharray="5,5" marker-end="url(#arrowhead-red)"/>
+
+  <!-- PROGRESS TRACKING FLOW -->
+  <text x="100" y="920" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#16a085">
+    🔍 PROGRESS TRACKING FLOW
+  </text>
+
+  <!-- Separator Line -->
+  <line x1="50" y1="940" x2="1350" y2="940" stroke="#bdc3c7" stroke-width="2"/>
+
+  <!-- Tracking Start -->
+  <ellipse cx="160" cy="980" rx="80" ry="30" fill="url(#trackingGrad)" stroke="#16a085" stroke-width="2"/>
+  <text x="160" y="975" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="11" font-weight="bold" fill="white">🔍 TRACKING START</text>
+  <text x="160" y="990" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="white">Designer Check Progress</text>
+
+  <!-- Step 1: Input HGStock Link -->
+  <rect x="300" y="950" width="180" height="60" fill="url(#trackingGrad)" stroke="#16a085" stroke-width="2" rx="8"/>
+  <text x="390" y="970" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="11" font-weight="bold" fill="white">📝 Input HGStock Link</text>
+  <text x="390" y="985" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="white">Designer nhập link để track</text>
+  <text x="390" y="1000" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="8" fill="white">Ex: hgstock.com/video/12345</text>
+
+  <!-- Step 2: Extract MTN -->
+  <rect x="520" y="950" width="160" height="60" fill="url(#trackingGrad)" stroke="#16a085" stroke-width="2" rx="8"/>
+  <text x="600" y="970" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="11" font-weight="bold" fill="white">🔍 Extract MTN</text>
+  <text x="600" y="985" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="white">Auto get Mã Tài Nguyên</text>
+  <text x="600" y="1000" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="8" fill="white">MTN-YYYY-XXX</text>
+
+  <!-- Step 3: Find MBT List -->
+  <rect x="720" y="950" width="160" height="60" fill="url(#trackingGrad)" stroke="#16a085" stroke-width="2" rx="8"/>
+  <text x="800" y="970" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="11" font-weight="bold" fill="white">📋 Find MBT List</text>
+  <text x="800" y="985" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="9" fill="white">Get all Mã Biên Tập</text>
+  <text x="800" y="1000" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="8" fill="white">1 MTN → nhiều MBT</text>
+
+  <!-- Arrows for tracking flow -->
+  <line x1="240" y1="980" x2="300" y2="980" stroke="#16a085" stroke-width="2" marker-end="url(#arrowhead-green)"/>
+  <line x1="480" y1="980" x2="520" y2="980" stroke="#16a085" stroke-width="2" marker-end="url(#arrowhead-green)"/>
+  <line x1="680" y1="980" x2="720" y2="980" stroke="#16a085" stroke-width="2" marker-end="url(#arrowhead-green)"/>
+
+  <!-- PROBLEM SECTION -->
+  <polygon points="800,1070 950,1140 800,1210 650,1140" fill="url(#questionGrad)" stroke="#f39c12" stroke-width="3"/>
+  <text x="800" y="1130" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="16" font-weight="bold" fill="#d35400">❓</text>
+  <text x="800" y="1150" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="11" font-weight="bold" fill="#d35400">VẤN ĐỀ</text>
+  <text x="800" y="1165" text-anchor="middle" font-family="Arial, sans-serif" 
+        font-size="10" fill="#d35400">YouTube List?</text>
+
+  <!-- Connection from tracking to problem -->
+  <line x1="800" y1="1010" x2="800" y2="1070" stroke="#16a085" stroke-width="2" marker-end="url(#arrowhead-green)"/>
+
+  <!-- Problem Description -->
+  <rect x="50" y="1250" width="300" height="120" fill="#fee" stroke="#e74c3c" stroke-width="2" rx="8"/>
+  <text x="60" y="1275" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#e74c3c">
+    🚨 CORE PROBLEM:
+  </text>
+  <text x="60" y="1295" font-family="Arial, sans-serif" font-size="10" fill="#c0392b">
+    Làm sao lấy được danh sách
+  </text>
+  <text x="60" y="1310" font-family="Arial, sans-serif" font-size="10" fill="#c0392b">
+    YouTube videos để check MBT?
+  </text>
+  <text x="60" y="1335" font-family="Arial, sans-serif" font-size="9" fill="#e74c3c">
+    ❌ Không thể crawl toàn bộ YouTube
+  </text>
+  <text x="60" y="1350" font-family="Arial, sans-serif" font-size="9" fill="#e74c3c">
+    ❌ Chưa có database mapping
+  </text>
+
+  <!-- Solution Ideas -->
+  <rect x="1050" y="1250" width="300" height="120" fill="#fff3cd" stroke="#ffc107" stroke-width="2" rx="8"/>
+  <text x="1060" y="1275" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#856404">
+    💡 POSSIBLE SOLUTIONS:
+  </text>
+  <text x="1060" y="1295" font-family="Arial, sans-serif" font-size="9" fill="#856404">
+    🖐️ Manual: SEO team provides YouTube links
+  </text>
+  <text x="1060" y="1310" font-family="Arial, sans-serif" font-size="9" fill="#856404">
+    📝 Database: Track YouTube links during upload
+  </text>
+  <text x="1060" y="1325" font-family="Arial, sans-serif" font-size="9" fill="#856404">
+    🔗 Integration: Auto-link MBT ↔ YouTube URL
+  </text>
+  <text x="1060" y="1340" font-family="Arial, sans-serif" font-size="9" fill="#856404">
+    🤖 API: Limited search with keywords/channels
+  </text>
+  <text x="1060" y="1355" font-family="Arial, sans-serif" font-size="9" fill="#856404">
+    📊 Reverse: Start from YouTube analytics → find MBT
+  </text>
+
+  <!-- Arrows to problem boxes -->
+  <line x1="650" y1="1180" x2="250" y2="1250" stroke="#e74c3c" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead-red)"/>
+  <line x1="950" y1="1180" x2="1150" y2="1250" stroke="#f39c12" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead)"/>
+
+  <!-- CONNECTION: Link production flow to tracking -->
+  <text x="400" y="1450" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#8e44ad">
+    🔗 FLOW CONNECTION
+  </text>
+  
+  <!-- Connection explanation -->
+  <rect x="300" y="1470" width="600" height="80" fill="#f8f9fa" stroke="#8e44ad" stroke-width="2" rx="10"/>
+  <text x="310" y="1495" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#8e44ad">
+    📍 CONNECTION POINTS:
+  </text>
+  <text x="310" y="1515" font-family="Arial, sans-serif" font-size="10" fill="#7f8c8d">
+    • HGStock content → gets MTN → SEO creates MBT → uploads to YouTube with MBT tag
+  </text>
+  <text x="310" y="1530" font-family="Arial, sans-serif" font-size="10" fill="#7f8c8d">
+    • Designer can track progress by inputting HGStock link → find related YouTube videos
+  </text>
+  <text x="310" y="1545" font-family="Arial, sans-serif" font-size="10" fill="#e74c3c">
+    • ❓ Missing link: How to identify which YouTube videos to check?
+  </text>
+
+  <!-- Connection arrows -->
+  <path d="M 770 300 Q 850 320 900 400 Q 950 480 900 600 Q 850 700 800 800 Q 750 850 600 900 Q 450 950 390 950" 
+        stroke="#8e44ad" stroke-width="2" fill="none" stroke-dasharray="10,5" marker-end="url(#arrowhead)"/>
+
+  <!-- Final Summary -->
+  <rect x="50" y="1600" width="1300" height="120" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2" rx="10"/>
+  <text x="60" y="1630" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#2c3e50">
+    📋 COMPLETE WORKFLOW SUMMARY:
+  </text>
+  <text x="60" y="1655" font-family="Arial, sans-serif" font-size="11" fill="#495057">
+    🔄 <tspan font-weight="bold">Production Flow:</tspan> Designer creates → HGStock stores (+ MTN) → SEO edits (+ MBT) → YouTube upload → Analytics feedback
+  </text>
+  <text x="60" y="1675" font-family="Arial, sans-serif" font-size="11" fill="#16a085">
+    🔍 <tspan font-weight="bold">Tracking Flow:</tspan> Designer inputs HGStock link → Extract MTN → Find MBT list → ❓ Need YouTube videos → Check & Report
+  </text>
+  <text x="60" y="1695" font-family="Arial, sans-serif" font-size="11" fill="#e74c3c">
+    ❗ <tspan font-weight="bold">Critical Gap:</tspan> No mechanism to identify which YouTube videos contain specific MBT codes for progress tracking
+  </text>
+  <text x="60" y="1715" font-family="Arial, sans-serif" font-size="11" fill="#28a745">
+    🎯 <tspan font-weight="bold">Goal:</tspan> Complete end-to-end tracking from HGStock content creation to YouTube performance analytics
+  </text>
+
+</svg>
