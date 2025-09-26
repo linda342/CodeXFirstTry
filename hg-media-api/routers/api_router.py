@@ -719,3 +719,63 @@ async def find_resources_by_editing_codes(
             status_code=500,
             detail=f"Internal server error: {str(e)}"
         )
+# Add these endpoints to the END of routers/api_router.py file
+
+# NEW: YouTube Information Endpoints
+@router.get(
+    "/youtube-info/{editing_code}",
+    summary="Get YouTube video information by editing code",
+    description="Get YouTube video information for a specific editing code (MBT) from vanhanh-api"
+)
+async def get_youtube_info(editing_code: str):
+    """Get YouTube video information for an editing code"""
+    try:
+        from services.youtube_service import youtube_service
+        logger.info(f"Getting YouTube info for editing code: {editing_code}")
+        
+        result = await youtube_service.get_youtube_info_by_editing_code(editing_code)
+        
+        return result
+        
+    except Exception as e:
+        logger.error(f"Error getting YouTube info for {editing_code}: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Internal server error: {str(e)}"
+        )
+
+@router.post(
+    "/batch-youtube-info",
+    summary="Get YouTube info for multiple editing codes",
+    description="Get YouTube information for multiple editing codes in batch"
+)
+async def get_batch_youtube_info(editing_codes: List[str]):
+    """Get YouTube info for multiple editing codes"""
+    try:
+        from services.youtube_service import youtube_service
+        logger.info(f"Batch YouTube info request for {len(editing_codes)} codes")
+        
+        if len(editing_codes) > 50:  # Limit batch size
+            raise HTTPException(
+                status_code=400,
+                detail="Too many editing codes. Maximum 50 codes per batch."
+            )
+        
+        results = await youtube_service.get_batch_youtube_info(editing_codes)
+        
+        return {
+            "success": True,
+            "message": f"Retrieved YouTube info for {len(results)} out of {len(editing_codes)} codes",
+            "data": results,
+            "total_requested": len(editing_codes),
+            "total_found": len(results)
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error in batch YouTube info: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Internal server error: {str(e)}"
+        )

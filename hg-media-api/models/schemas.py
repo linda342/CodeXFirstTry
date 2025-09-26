@@ -4,6 +4,7 @@ from pydantic import BaseModel, HttpUrl, validator
 from typing import List, Optional, Union
 from datetime import datetime, date  # <<< CẬP NHẬT: Thêm 'date' để xử lý kiểu ngày tháng
 
+
 # Request Models
 class FindEditingRequest(BaseModel):
     """Request model for finding editing codes from stock link"""
@@ -83,3 +84,30 @@ class ApiError(BaseModel):
     success: bool = False
     error: str
     details: Optional[str] = None
+    
+    
+# File: models/schemas.py - Add these models at the end
+
+# YouTube Integration Models (Real API Response)
+class YouTubeVideoInfo(BaseModel):
+    """YouTube video information from vanhanh-api"""
+    editing_code: str
+    channel_name: str
+    video_title: str
+    youtube_id: str
+    youtube_url: str
+    view_count: int
+    like_count: int
+    dislike_count: int
+    comment_count: int
+    created_at: str  # ISO datetime string
+    thumbnail_url: Optional[str] = None
+    duration: Optional[str] = None
+    description: Optional[str] = None
+
+class YouTubeApiResponse(BaseModel):
+    """Response from YouTube service"""
+    success: bool
+    message: str
+    data: Optional[YouTubeVideoInfo] = None
+    error: Optional[str] = None
