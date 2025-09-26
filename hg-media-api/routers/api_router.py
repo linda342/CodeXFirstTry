@@ -719,56 +719,301 @@ async def find_resources_by_editing_codes(
             status_code=500,
             detail=f"Internal server error: {str(e)}"
         )
-# Add these endpoints to the END of routers/api_router.py file
+   
+        
+# File: routers/api_router.py - Add this new endpoint
 
-# NEW: YouTube Information Endpoints
+from utils.creator_extractor import extract_creator_from_title, extract_date_from_title
+
 @router.get(
-    "/youtube-info/{editing_code}",
-    summary="Get YouTube video information by editing code",
-    description="Get YouTube video information for a specific editing code (MBT) from vanhanh-api"
+    "/editing-project-resources/{editing_code}",
+    summary="Get detailed resources used in editing project with creator info",
+    description="Get comprehensive resource information for an editing project including extracted creator info"
 )
-async def get_youtube_info(editing_code: str):
-    """Get YouTube video information for an editing code"""
+async def get_editing_project_resources(editing_code: str):
+    """FIXED: Table display and contributors validation"""
     try:
-        from services.youtube_service import youtube_service
-        logger.info(f"Getting YouTube info for editing code: {editing_code}")
+        logger.info(f"Getting detailed resources for editing code: {editing_code}")
         
-        result = await youtube_service.get_youtube_info_by_editing_code(editing_code)
+        # Valid HG Media designers list
+        VALID_DESIGNERS = {
+            'thaonp@hgmedia.vn', 'tunglx@hgmedia.vn', 'thuynt1@hgmedia.vn', 
+            'lytth@hgmedia.vn', 'daint@hgmedia.vn', 'kiennt1@hgmedia.vn',
+            'khoanv@hgmedia.vn', 'anhpm@hgmedia.vn', 'nangdv@hgmedia.vn',
+            'lynp@hgmedia.vn', 'datnt1@hgmedia.vn', 'thaipa@hgmedia.vn',
+            'vandt@hgmedia.vn', 'khanhnq@hgmedia.vn', 'chinhltt@hgmedia.vn',
+            'longvd@hgmedia.vn', 'namnt2@hgmedia.vn', 'thuongvnt@hgmedia.vn',
+            'longnd2@hgmedia.vn', 'tungds@hgmedia.vn', 'duydh@hgmedia.vn',
+            'thaipv@hgmedia.vn'
+        }
         
-        return result
+        # Step 1: Get editing project details
+        project_detail = await editing_service.get_project_detail(editing_code)
         
+        if not project_detail:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Editing project {editing_code} not found"
+            )
+        
+        # Step 2: Extract project info
+        project_info = {
+            "editing_code": editing_code,
+            "title": project_detail.get('title', 'Untitled'),
+            "duration_formatted": format_duration(project_detail.get('duration', 0)),
+            "duration_seconds": project_detail.get('duration', 0) / 1000,
+            "created_at": project_detail.get('createdDate', 'Unknown'),
+            "editing_software": project_detail.get('editingSoftware', 0),
+            "resource_type": project_detail.get('resourceType', 0)
+        }
+        
+        # Step 3: Process resources with proper validation
+        from utils.creator_extractor import extract_creator_from_title, extract_date_from_title
+        
+        resources_list = []  # For table display (unique resources only)
+        unique_resources = set()
+        all_usage_count = {"audio": 0, "video": 0, "image": 0, "generated": 0}
+        
+        resource_dtos = project_detail.get('resourceEditingDtos', [])
+        
+        for resource in resource_dtos:
+            resource_id = resource.get('resourceFileId')
+            resource_type_int = resource.get('resourceType', 0)
+            
+            # Map resource type
+            type_mapping = {0: "audio", 1: "image", 2: "video"}
+            resource_type_str = type_mapping.get(resource_type_int, "unknown")
+            
+            # Count all usage instances
+            if resource_id:
+                all_usage_count[resource_type_str] += 1
+            else:
+                all_usage_count["generated"] += 1
+            
+            # Skip generated content and duplicates for table display
+            if not resource_id or resource_id in unique_resources:
+                continue
+                
+            unique_resources.add(resource_id)
+            
+            title = resource.get('title', '')
+            
+            # Extract and validate creator
+            extracted_creator = extract_creator_from_title(title)
+            # Only use creator if in valid designers list
+            creator_email = extracted_creator if extracted_creator in VALID_DESIGNERS else None
+            created_date = extract_date_from_title(title)
+            
+            # Calculate usage duration
+            start_time = resource.get('startTime', 0) / 1000
+            end_time = resource.get('endTime', 0) / 1000
+            usage_duration = max(0, end_time - start_time)
+            
+            resources_list.append({
+                "resourceFileId": resource_id,
+                "type": resource_type_str,
+                "title": title,
+                "creator_email": creator_email,  # Will be None if not valid designer
+                "created_date": created_date,
+                "usage_duration_seconds": usage_duration,
+                "usage_duration_formatted": format_duration_seconds(usage_duration),
+                "start_time": start_time,
+                "end_time": end_time,
+                "is_proven_origin": resource.get('isProvenOrigin', False),
+                "origin_type": resource.get('originType', 0)
+            })
+        
+        # Step 4: Statistics
+        total_all_usage = sum(all_usage_count.values())
+        
+        resources_summary = {
+            "total_resources": total_all_usage,  # All usage instances
+            "total_unique_resources": len(unique_resources),  # Unique resources for table
+            "audio_count": all_usage_count["audio"],
+            "video_count": all_usage_count["video"],
+            "image_count": all_usage_count["image"],
+            "generated_count": all_usage_count["generated"],
+            "creators_found": len([r for r in resources_list if r['creator_email']]),
+            "with_dates": len([r for r in resources_list if r['created_date']])
+        }
+        
+        # Step 5: Contributors breakdown (only valid designers)
+        contributors_breakdown = {}
+        for resource in resources_list:
+            creator = resource['creator_email']
+            if not creator:  # Skip if not valid designer
+                continue
+                
+            if creator not in contributors_breakdown:
+                contributors_breakdown[creator] = {
+                    "creator": creator,
+                    "resources_count": 0,
+                    "resource_types": set(),
+                    "resources": []
+                }
+            contributors_breakdown[creator]["resources_count"] += 1
+            contributors_breakdown[creator]["resource_types"].add(resource['type'])
+            contributors_breakdown[creator]["resources"].append(resource)
+        
+        # Convert sets to lists
+        for contributor in contributors_breakdown.values():
+            contributor["resource_types"] = list(contributor["resource_types"])
+        
+        return {
+            "success": True,
+            "message": f"Found {len(unique_resources)} unique resources ({total_all_usage} total usage instances)",
+            "project_info": project_info,
+            "resources_summary": resources_summary,
+            "resources_list": sorted(resources_list, key=lambda x: x['type']),  # ✅ For table display
+            "creators_breakdown": list(contributors_breakdown.values()),  # ✅ Only valid designers
+            "debug_info": {
+                "valid_designers_found": len(contributors_breakdown),
+                "total_entries_processed": len(resource_dtos),
+                "unique_resource_ids": len(unique_resources)
+            }
+        }
+        
+    except HTTPException:
+        raise
     except Exception as e:
-        logger.error(f"Error getting YouTube info for {editing_code}: {e}")
+        logger.error(f"Error getting editing project resources for {editing_code}: {e}")
         raise HTTPException(
             status_code=500,
             detail=f"Internal server error: {str(e)}"
         )
 
+
+def format_duration(milliseconds):
+    """Convert milliseconds to MM:SS format"""
+    if not milliseconds or milliseconds <= 0:
+        return "Unknown"
+    
+    total_seconds = int(milliseconds / 1000)
+    minutes = total_seconds // 60
+    seconds = total_seconds % 60
+    return f"{minutes:02d}:{seconds:02d}"
+
+def format_duration_seconds(seconds):
+    """Convert seconds to MM:SS format"""
+    if not seconds or seconds <= 0:
+        return "Unknown"
+    
+    minutes = int(seconds // 60)
+    secs = int(seconds % 60)
+    return f"{minutes:02d}:{secs:02d}"
+
+@router.get(
+    "/youtube-advanced-metrics/{youtube_id}",
+    summary="Get advanced YouTube metrics (MOCK DATA)",
+    description="Get advanced YouTube analytics metrics - currently returns mock data"
+)
+async def get_youtube_advanced_metrics(youtube_id: str):
+    """Get advanced YouTube metrics for detail view - MOCK DATA for now"""
+    try:
+        logger.info(f"Getting advanced YouTube metrics for: {youtube_id}")
+        
+        # MOCK DATA - Replace with real API call later
+        import random
+        from datetime import datetime, timedelta
+        
+        # Generate realistic mock data
+        views = random.randint(50000, 5000000)
+        likes = int(views * random.uniform(0.02, 0.08))  # 2-8% like rate
+        
+        mock_metrics = {
+            "success": True,
+            "youtube_id": youtube_id,
+            "advanced_metrics": {
+                # Performance Metrics
+                "ctr_percentage": round(random.uniform(2.5, 15.0), 2),  # Click Through Rate
+                "avg_view_duration_seconds": random.randint(30, 300),
+                "avg_percentage_viewed": round(random.uniform(25.0, 85.0), 1),
+                "retention_rate_30s": round(random.uniform(60.0, 95.0), 1),
+                "bounce_rate": round(random.uniform(5.0, 25.0), 1),
+                
+                # Revenue Metrics (if monetized)
+                "estimated_revenue_usd": round(random.uniform(10.0, 1000.0), 2),
+                "rpm_usd": round(random.uniform(0.5, 5.0), 2),  # Revenue per mille
+                "cpm_usd": round(random.uniform(1.0, 8.0), 2),  # Cost per mille
+                
+                # Audience Metrics  
+                "unique_viewers": int(views * random.uniform(0.7, 0.9)),
+                "returning_viewers_percentage": round(random.uniform(15.0, 45.0), 1),
+                "new_viewers_percentage": round(random.uniform(55.0, 85.0), 1),
+                
+                # Traffic Sources
+                "traffic_sources": {
+                    "youtube_search": round(random.uniform(20.0, 50.0), 1),
+                    "suggested_videos": round(random.uniform(25.0, 45.0), 1), 
+                    "browse_features": round(random.uniform(5.0, 20.0), 1),
+                    "external_sources": round(random.uniform(2.0, 15.0), 1),
+                    "direct_or_unknown": round(random.uniform(5.0, 15.0), 1)
+                },
+                
+                # Demographics (mock)
+                "age_groups": {
+                    "18-24": round(random.uniform(15.0, 35.0), 1),
+                    "25-34": round(random.uniform(25.0, 40.0), 1),
+                    "35-44": round(random.uniform(15.0, 25.0), 1),
+                    "45-54": round(random.uniform(5.0, 15.0), 1),
+                    "55+": round(random.uniform(5.0, 10.0), 1)
+                },
+                
+                "gender_split": {
+                    "male": round(random.uniform(40.0, 70.0), 1),
+                    "female": round(random.uniform(30.0, 60.0), 1)
+                },
+                
+                # Geographic data (top countries)
+                "top_countries": [
+                    {"country": "Vietnam", "percentage": round(random.uniform(40.0, 80.0), 1)},
+                    {"country": "United States", "percentage": round(random.uniform(5.0, 20.0), 1)},
+                    {"country": "Thailand", "percentage": round(random.uniform(3.0, 15.0), 1)},
+                    {"country": "Singapore", "percentage": round(random.uniform(2.0, 10.0), 1)},
+                ]
+            },
+            "generated_at": datetime.now().isoformat(),
+            "data_period": "last_30_days",
+            "note": "This is mock data. Real implementation will use YouTube Analytics API."
+        }
+        
+        return mock_metrics
+        
+    except Exception as e:
+        logger.error(f"Error generating YouTube metrics for {youtube_id}: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Internal server error: {str(e)}"
+        )
+        
+        
 @router.post(
     "/batch-youtube-info",
     summary="Get YouTube info for multiple editing codes",
-    description="Get YouTube information for multiple editing codes in batch"
+    description="Get YouTube information for multiple editing codes in batch using optimized API"
 )
 async def get_batch_youtube_info(editing_codes: List[str]):
-    """Get YouTube info for multiple editing codes"""
+    """Get YouTube info for multiple editing codes using batch API"""
     try:
         from services.youtube_service import youtube_service
         logger.info(f"Batch YouTube info request for {len(editing_codes)} codes")
         
-        if len(editing_codes) > 50:  # Limit batch size
+        if len(editing_codes) > 100:  # Increase limit since we're using batch API
             raise HTTPException(
                 status_code=400,
-                detail="Too many editing codes. Maximum 50 codes per batch."
+                detail="Too many editing codes. Maximum 100 codes per batch."
             )
         
-        results = await youtube_service.get_batch_youtube_info(editing_codes)
+        # Use the new batch API method
+        results = await youtube_service.get_batch_youtube_info_by_editing_codes(editing_codes)
         
         return {
             "success": True,
             "message": f"Retrieved YouTube info for {len(results)} out of {len(editing_codes)} codes",
             "data": results,
             "total_requested": len(editing_codes),
-            "total_found": len(results)
+            "total_found": len(results),
+            "batch_processed": True  # Flag to indicate this used batch API
         }
         
     except HTTPException:

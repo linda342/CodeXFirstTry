@@ -63,17 +63,18 @@ class EditingService:
         Get detailed information about a specific editing project
         
         Args:
-            editing_code: The editing project ID
+            editing_code: The editing project ID (HGED...)
             user_id: Optional user ID
             
         Returns:
             Dictionary with project details or None if not found
         """
+        # FIXED: Use correct endpoint and request format
         url = f"{self.base_url}/api/v1/editing/system/detail"
         
         request_data = {
-            "fileName": editing_code,
-            "userId": user_id
+            "fileName": editing_code,  # Use editing_code as fileName
+            "userId": user_id or ""    # Use empty string if user_id is None
         }
         
         headers = {"Content-Type": "application/json"}
@@ -81,22 +82,43 @@ class EditingService:
         async with httpx.AsyncClient(timeout=settings.timeout_seconds) as client:
             try:
                 logger.info(f"Getting details for editing project: {editing_code}")
+                logger.debug(f"Request URL: {url}")
+                logger.debug(f"Request payload: {request_data}")
+                
                 response = await client.post(
                     url,
                     headers=headers,
-                    json=request_data
+                    json=request_data  # Use json parameter, not data
                 )
-                response.raise_for_status()
                 
-                project_detail = response.json()
-                logger.info(f"Retrieved details for project: {editing_code}")
-                return project_detail
+                logger.debug(f"Response status: {response.status_code}")
                 
-            except httpx.HTTPError as e:
                 if response.status_code == 404:
                     logger.warning(f"Editing project {editing_code} not found")
                     return None
+                
+                response.raise_for_status()
+                
+                project_detail = response.json()
+                logger.info(f"Successfully retrieved details for project: {editing_code}")
+                logger.debug(f"Project metadata: {project_detail.get('metadata', {})}")
+                logger.debug(f"Project statistics: {project_detail.get('statistics', {})}")
+                
+                return project_detail
+                
+            except httpx.HTTPError as e:
                 logger.error(f"Editing detail API request failed: {e}")
+                if hasattr(e, 'response') and e.response:
+                    logger.error(f"Response status: {e.response.status_code}")
+                    logger.error(f"Response text: {e.response.text}")
+                
+                # Return None instead of raising for 404
+                if hasattr(e, 'response') and e.response.status_code == 404:
+                    return None
+                    
+                raise
+            except Exception as e:
+                logger.error(f"Unexpected error getting project detail: {e}")
                 raise
     
     async def get_multiple_project_details(
