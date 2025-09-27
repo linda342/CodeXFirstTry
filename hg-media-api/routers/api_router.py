@@ -171,23 +171,27 @@ async def find_editing_by_resource_code(
 
 @router.get(
     "/stock-resources",
-    summary="List stock resources",
-    description="Get list of resources from Stock API with pagination and filtering"
+    summary="List stock resources with client-side date filtering",
+    description="Get list of resources from Stock API with pagination and filtering (date filtering is client-side)"
 )
-# <<< CẬP NHẬT: Thêm các Query parameter mới cho endpoint
 async def list_stock_resources(
     page: int = Query(1, ge=1, description="Page number"),
     size: int = Query(100, ge=1, le=100, description="Page size"),
     media_types: Optional[List[int]] = Query(None, description="Media types to filter (0=image, 1=audio, 2=video)"),
     emails: Optional[List[str]] = Query(None, description="Email filters"),
     project_name: Optional[str] = Query(None, description="Filter by project name (case-insensitive, contains)"),
-    start_date: Optional[date] = Query(None, description="Start date for filtering (YYYY-MM-DD)"),
-    end_date: Optional[date] = Query(None, description="End date for filtering (YYYY-MM-DD)")
+    start_date: Optional[date] = Query(None, description="Start date for filtering (YYYY-MM-DD) - CLIENT-SIDE FILTERING"),
+    end_date: Optional[date] = Query(None, description="End date for filtering (YYYY-MM-DD) - CLIENT-SIDE FILTERING")
 ):
-# >>> KẾT THÚC PHẦN CẬP NHẬT
-    """List stock resources with filtering"""
+    """List stock resources with client-side date filtering"""
     try:
-        # <<< CẬP NHẬT: Truyền các tham số filter mới vào service
+        # Check if date filtering is needed
+        needs_date_filtering = start_date is not None or end_date is not None
+        
+        if needs_date_filtering:
+            logger.info(f"🔄 Client-side date filtering requested: {start_date} to {end_date}")
+        
+        # Get resources with client-side filtering
         resources = await stock_service.search_resources(
             page_index=page,
             page_size=size,
@@ -197,14 +201,34 @@ async def list_stock_resources(
             start_date=start_date,
             end_date=end_date
         )
-        # >>> KẾT THÚC PHẦN CẬP NHẬT
+        
+        # Estimate total count for pagination
+        if needs_date_filtering:
+            # For date filtering, we need to estimate count differently
+            # Since we can't get exact count without fetching all data
+            if len(resources) == size:
+                # Full page returned, likely more data available
+                estimated_count = page * size + 50  # Estimate 50 more items
+            else:
+                # Partial page, this is likely the end
+                estimated_count = (page - 1) * size + len(resources)
+        else:
+            # No date filtering, estimate based on page size
+            if len(resources) == size:
+                estimated_count = page * size + 100  # Conservative estimate
+            else:
+                estimated_count = (page - 1) * size + len(resources)
+        
+        logger.info(f"📊 Returning {len(resources)} resources (estimated total: {estimated_count})")
         
         return {
             "success": True,
             "page": page,
             "size": size,
-            "count": len(resources),
-            "resources": [r.dict() for r in resources]
+            "count": estimated_count,  # Estimated count for pagination
+            "resources": [r.dict() for r in resources],
+            "client_side_filtering": needs_date_filtering,  # Flag to indicate client-side filtering
+            "note": "Date filtering is performed client-side due to API limitations" if needs_date_filtering else None
         }
         
     except Exception as e:
@@ -214,6 +238,125 @@ async def list_stock_resources(
             detail=f"Internal server error: {str(e)}"
         )
 
+# Enhanced endpoint for accurate count (expensive operation)
+@router.get(
+    "/stock-resources-count",
+    summary="Get accurate count of resources with filters",
+    description="Get accurate count of resources matching filters (may be slow for date filtering)"
+)
+async def get_stock_resources_count(
+    media_types: Optional[List[int]] = Query(None, description="Media types to filter"),
+    emails: Optional[List[str]] = Query(None, description="Email filters"),
+    project_name: Optional[str] = Query(None, description="Filter by project name"),
+    start_date: Optional[date] = Query(None, description="Start date for filtering"),
+    end_date: Optional[date] = Query(None, description="End date for filtering")
+):
+    """Get accurate count of resources matching filters (may be slow)"""
+    try:
+        logger.info("📊 Getting accurate count with filters (may take time for date filtering)")
+        
+        count = await stock_service.get_total_count_with_filters(
+            media_types=media_types,
+            emails=emails,
+            project_name=project_name,
+            start_date=start_date,
+            end_date=end_date
+        )
+        
+        return {
+            "success": True,
+            "total_count": count,
+            "filters_applied": {
+                "media_types": media_types,
+                "emails": emails,
+                "project_name": project_name,
+                "start_date": start_date,
+                "end_date": end_date
+            }
+        }
+        
+    except Exception as e:
+        logger.error(f"Error getting resources count: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Internal server error: {str(e)}"
+        )
+
+
+@router.get(
+    "/stock-resources-date-range",
+    summary="Get available date range for stock resources",
+    description="Get min and max dates available in the system for smart date filtering"
+)
+async def get_stock_resources_date_range():
+    """Get available date range for smart date picker suggestions"""
+    try:
+        logger.info("📅 Getting available date range for suggestions")
+        
+        # Fetch sample data to determine date range
+        sample_resources = await stock_service.search_resources(
+            page_index=1, 
+            page_size=200  # Sample more data for better range detection
+        )
+        
+        if not sample_resources:
+            # Return today if no data
+            today = date.today()
+            return {
+                "success": True,
+                "min_date": today.isoformat(),
+                "max_date": today.isoformat(),
+                "total_sample": 0,
+                "suggestion": "No data available"
+            }
+        
+        # Extract dates
+        dates = [r.createdDate.date() for r in sample_resources]
+        min_date = min(dates)
+        max_date = max(dates)
+        
+        # Calculate some useful suggestions
+        from datetime import timedelta
+        last_week = max_date - timedelta(days=7)
+        last_month = max_date - timedelta(days=30)
+        
+        return {
+            "success": True,
+            "min_date": min_date.isoformat(),
+            "max_date": max_date.isoformat(),
+            "total_sample": len(sample_resources),
+            "suggestions": {
+                "all_time": {
+                    "start": min_date.isoformat(),
+                    "end": max_date.isoformat(),
+                    "label": "All available data"
+                },
+                "last_week": {
+                    "start": last_week.isoformat(),
+                    "end": max_date.isoformat(),
+                    "label": "Last 7 days"
+                },
+                "last_month": {
+                    "start": last_month.isoformat(),
+                    "end": max_date.isoformat(),
+                    "label": "Last 30 days"
+                },
+                "today": {
+                    "start": max_date.isoformat(),
+                    "end": max_date.isoformat(), 
+                    "label": "Today only"
+                }
+            }
+        }
+        
+    except Exception as e:
+        logger.error(f"Error getting date range: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Internal server error: {str(e)}"
+        )
+        
+        
 @router.get(
     "/editing-project/{editing_code}",
     summary="Get editing project details",
@@ -617,7 +760,10 @@ async def list_stock_resources_with_editing_filter(
                 "media_types": media_types,
                 "emails": emails,
                 "project_name": project_name,
-                "date_range": [start_date, end_date] if start_date and end_date else None,
+                "date_range": (
+    [start_date.isoformat(), end_date.isoformat()]
+    if start_date and end_date else None
+),
                 "editing_codes": editing_codes,
                 "used_in_projects": used_in_projects
             },
