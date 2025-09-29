@@ -52,17 +52,17 @@ class YouTubeService:
                 logger.info(f"Batch response: status={data.get('status')}, total_count={data.get('total_count', 0)}")
                 logger.debug(f"Full response: {data}")
                 
-                # FIX: API returns 'results' not 'videos' at root level
+                # FIX: API returns status='success' and results={editing_code: {videos: [...]}}
                 if data.get('status') == 'success' and data.get('results'):
                     results = {}
-                    results_data = data['results']  # Changed from 'videos' to 'results'
+                    results_data = data['results']
                     logger.debug(f"Results data keys: {list(results_data.keys()) if isinstance(results_data, dict) else 'Not a dict'}")
                     
                     for editing_code in editing_codes:
                         if editing_code in results_data and results_data[editing_code]:
-                            # FIX: API structure is results.{code}.videos[] not results.{code}[]
+                            # API structure: results_data[editing_code] = {count: 1, videos: [...]}
                             code_data = results_data[editing_code]
-                            videos_list = code_data.get('videos', [])  # Get videos array from nested structure
+                            videos_list = code_data.get('videos', [])
                             
                             if isinstance(videos_list, list) and len(videos_list) > 0:
                                 # Take first video if multiple videos exist for one editing code
@@ -94,7 +94,7 @@ class YouTubeService:
                     logger.info(f"Batch processing result: {len(results)} successful out of {len(editing_codes)}")
                     return results
                 else:
-                    logger.warning(f"Batch API returned unsuccessful status: {data.get('status')} or no results data")
+                    logger.warning(f"Batch API returned unsuccessful status: {data.get('status')} or no results")
                     return {}
                 
             except httpx.HTTPError as e:

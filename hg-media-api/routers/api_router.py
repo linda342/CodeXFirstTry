@@ -1170,3 +1170,94 @@ async def get_batch_youtube_info(editing_codes: List[str]):
             status_code=500,
             detail=f"Internal server error: {str(e)}"
         )
+
+@router.post(
+    "/batch-youtube-status",
+    summary="Get YouTube status for multiple editing codes with sorting",
+    description="Get YouTube status (has/not has video) for multiple editing codes and sort them with YouTube videos first"
+)
+async def get_batch_youtube_status(editing_codes: List[str]):
+    """Get YouTube status for multiple editing codes with smart sorting"""
+    try:
+        from services.youtube_service import youtube_service
+        logger.info(f"Batch YouTube status request for {len(editing_codes)} codes")
+        
+        if len(editing_codes) > 200:  # Higher limit for status check
+            raise HTTPException(
+                status_code=400,
+                detail="Too many editing codes. Maximum 200 codes per batch for status check."
+            )
+        
+        # Get YouTube info for all codes
+        youtube_results = await youtube_service.get_batch_youtube_info_by_editing_codes(editing_codes)
+        
+        # Create status data for each editing code
+        status_data = []
+        with_youtube = 0
+        without_youtube = 0
+        
+        for code in editing_codes:
+            if code in youtube_results:
+                # Has YouTube video
+                youtube_info = youtube_results[code]
+                status_data.append({
+                    "editing_code": code,
+                    "status": "has_youtube",
+                    "youtube_id": youtube_info.get("youtube_id", ""),
+                    "video_title": youtube_info.get("video_title", ""),
+                    "channel_name": youtube_info.get("channel_name", ""),
+                    "view_count": youtube_info.get("view_count", 0),
+                    "like_count": youtube_info.get("like_count", 0),
+                    "dislike_count": youtube_info.get("dislike_count", 0),
+                    "comment_count": youtube_info.get("comment_count", 0),
+                    "created_at": youtube_info.get("created_at", ""),
+                    "thumbnail_url": youtube_info.get("thumbnail_url", "")
+                })
+                with_youtube += 1
+            else:
+                # No YouTube video
+                status_data.append({
+                    "editing_code": code,
+                    "status": "no_youtube",
+                    "youtube_id": None,
+                    "video_title": None,
+                    "channel_name": None,
+                    "view_count": 0,
+                    "like_count": 0,
+                    "dislike_count": 0,
+                    "comment_count": 0,
+                    "created_at": None,
+                    "thumbnail_url": None
+                })
+                without_youtube += 1
+        
+        # Sort: YouTube videos first, then by view count (descending), then by editing code
+        sorted_data = sorted(status_data, key=lambda x: (
+            0 if x["status"] == "has_youtube" else 1,  # YouTube first
+            -x["view_count"] if x["view_count"] else 0,  # Higher views first
+            x["editing_code"]  # Alphabetical by code
+        ))
+        
+        # Extract sorted editing codes for frontend
+        sorted_codes = [item["editing_code"] for item in sorted_data]
+        
+        return {
+            "success": True,
+            "message": f"Status checked: {with_youtube} with YouTube, {without_youtube} without",
+            "data": {
+                "total_checked": len(editing_codes),
+                "with_youtube": with_youtube,
+                "without_youtube": without_youtube,
+                "sorted_codes": sorted_codes,  # For frontend to reorder
+                "status_details": sorted_data  # Full details for each code
+            }
+        }
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error in batch YouTube status: {e}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Internal server error: {str(e)}"
+        )
